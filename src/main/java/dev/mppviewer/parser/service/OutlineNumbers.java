@@ -66,6 +66,7 @@ final class OutlineNumbers {
     private static TaskDTO withNumbers(TaskDTO task, String wbs, String outlineNumber) {
         return new TaskDTO(
                 task.id(),
+                task.code(),
                 task.parentId(),
                 task.name(),
                 wbs,

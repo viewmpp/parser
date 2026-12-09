@@ -6,6 +6,7 @@ import java.util.List;
 
 public record TaskDTO(
         Integer id,
+        String code,
         Integer parentId,
         String name,
         String wbs,

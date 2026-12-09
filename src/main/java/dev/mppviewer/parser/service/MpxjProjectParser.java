@@ -90,6 +90,7 @@ public class MpxjProjectParser implements ProjectParser {
     private TaskDTO task(Task task) {
         return new TaskDTO(
                 task.getUniqueID(),
+                emptyToNull(task.getActivityID()),
                 task.getParentTaskUniqueID(),
                 task.getName(),
                 emptyToNull(task.getWBS()),

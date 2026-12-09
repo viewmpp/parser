@@ -14,7 +14,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,10 +64,54 @@ class ContractShapeTest {
     }
 
     @Test
+    void anXerActivityCarriesItsActivityIdAsTheCode() throws Exception {
+        JsonNode tasks = parse("formats/percent-complete-8.4.xer").get("tasks");
+
+        List<String> codes = new ArrayList<>();
+        tasks.values().forEach(task -> {
+            if (task.get("code").isString()) {
+                codes.add(task.get("code").stringValue());
+            }
+        });
+
+        assertThat(codes).contains("A1000", "A1010", "A1110");
+    }
+
+    @Test
+    void renumberedTaskIdsKeepTheirActivityIds() throws Exception {
+        Map<String, Integer> before = idsByCode(parse("formats/links-before.xer").get("tasks"));
+        Map<String, Integer> after = idsByCode(parse("formats/links-renumbered.xer").get("tasks"));
+
+        for (String code : List.of("A1000", "A1010", "A1020")) {
+            assertThat(before).containsKey(code);
+            assertThat(after).containsKey(code);
+            assertThat(after.get(code)).as("task_id of %s", code).isNotEqualTo(before.get(code));
+        }
+    }
+
+    @Test
+    void aMicrosoftProjectFileHasNoActivityId() throws Exception {
+        JsonNode task = parse("real/mpp14baseline.mpp").get("tasks").get(0);
+
+        assertThat(task.has("code")).isTrue();
+        assertThat(task.get("code").isNull()).isTrue();
+    }
+
+    private static Map<String, Integer> idsByCode(JsonNode tasks) {
+        Map<String, Integer> out = new HashMap<>();
+        tasks.values().forEach(task -> {
+            if (task.get("code").isString()) {
+                out.put(task.get("code").stringValue(), task.get("id").intValue());
+            }
+        });
+        return out;
+    }
+
+    @Test
     void taskFieldsMatchContract() throws Exception {
         assertThat(names(parse("real/mpp14baseline.mpp").get("tasks").get(0)))
                 .containsExactlyInAnyOrder(
-                        "id", "parent_id", "name", "wbs", "outline_number", "outline_level",
+                        "id", "code", "parent_id", "name", "wbs", "outline_number", "outline_level",
                         "start", "finish", "duration", "percent_complete",
                         "is_summary", "is_milestone", "is_critical",
                         "notes", "baseline", "assignments");

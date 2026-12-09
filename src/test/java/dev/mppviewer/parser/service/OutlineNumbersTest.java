@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OutlineNumbersTest {
 
     private static TaskDTO task(int id, Integer parent, int level, String number) {
-        return new TaskDTO(id, parent, "task " + id, number, number, level,
+        return new TaskDTO(id, null, parent, "task " + id, number, number, level,
                 null, null, null, 0.0, false, false, false, null, null, List.of());
     }
 
@@ -52,7 +52,7 @@ class OutlineNumbersTest {
     @Test
     void aWBSThatOnlyCopiedTheBrokenNumberIsDropped() {
         TaskDTO copied = task(1, null, 1, "0");
-        TaskDTO own = new TaskDTO(2, null, "task 2", "HOUSE.2", "0", 1,
+        TaskDTO own = new TaskDTO(2, null, null, "task 2", "HOUSE.2", "0", 1,
                 null, null, null, 0.0, false, false, false, null, null, List.of());
 
         List<TaskDTO> repaired = OutlineNumbers.repairIfRepeated(List.of(copied, own));
